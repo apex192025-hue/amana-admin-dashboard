@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المسؤول</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f7f9fc;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #a0aec0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #718096; }
+        .sidebar-link { transition: background-color 0.2s, color 0.2s, border-right-color 0.2s; }
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        .modal-overlay { transition: opacity 0.3s ease-in-out; }
+        .modal-content { transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="{ sidebarOpen: false }">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-blue-900 text-blue-100 flex-col fixed inset-y-0 right-0 z-50 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0" :class="sidebarOpen ? 'translate-x-0' : 'translate-x-full'">
+            <div class="p-4 border-b border-blue-800 flex flex-col items-center">
+                 <img src="https://www.eventx.om/uploads/companies/17/profile_uk5jFJwO.webp" alt="شعار" class="h-16 mb-4">
+                <h1 class="text-xl font-bold text-white">لوحة تحكم الأدمن</h1>
+            </div>
+            <nav class="flex-grow p-4 space-y-2 overflow-y-auto" x-data="{ active_menu: 'dashboard' }">
+                <a href="#dashboard" @click="active_menu = 'dashboard'; sidebarOpen = false" class="nav-link sidebar-link flex items-center px-4 py-3 rounded-lg border-r-4 border-transparent" :class="{'bg-blue-800 text-white border-blue-300': active_menu === 'dashboard', 'hover:bg-blue-800/50 hover:text-white': active_menu !== 'dashboard'}">
+                    <svg class="w-5 h-5 ml-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"></path><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"></path></svg>
+                    <span>لوحة المعلومات</span>
+                </a>
+                
+                <div x-data="{ open: true }">
+                    <button @click="open = !open" class="flex items-center justify-between w-full px-4 py-3 rounded-lg" :class="{'bg-blue-800 text-white': active_menu === 'requests', 'hover:bg-blue-800/50 hover:text-white': active_menu !== 'requests'}">
+                        <span class="flex items-center">
+                            <svg class="w-5 h-5 ml-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path></svg>
+                            <span>الطلبات</span>
+                        </span>
+                        <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="open" x-transition="" class="pr-6 mt-2 space-y-2">
+                        <a href="#admin-leave-requests" @click="active_menu = 'requests'; sidebarOpen = false" class="nav-link sidebar-link block px-4 py-2 text-sm rounded-lg hover:bg-blue-800/50 hover:text-white">طلبات التصريح</a>
+                        <a href="#admin-disbursement-requests" @click="active_menu = 'requests'; sidebarOpen = false" class="nav-link sidebar-link block px-4 py-2 text-sm rounded-lg hover:bg-blue-800/50 hover:text-white">طلبات الصرف</a>
+                    </div>
+                </div>
+
+                <a href="#employees" @click="active_menu = 'employees'; sidebarOpen = false" class="nav-link sidebar-link flex items-center px-4 py-3 rounded-lg border-r-4 border-transparent" :class="{'bg-blue-800 text-white border-blue-300': active_menu === 'employees', 'hover:bg-blue-800/50 hover:text-white': active_menu !== 'employees'}">
+                    <svg class="w-5 h-5 ml-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
+                    <span>الموظفين</span>
+                </a>
+                
+                 <div x-data="{ open: true }">
+                    <button @click="open = !open" class="flex items-center justify-between w-full px-4 py-3 rounded-lg" :class="{'bg-blue-800 text-white': active_menu === 'reports', 'hover:bg-blue-800/50 hover:text-white': active_menu !== 'reports'}">
+                        <span class="flex items-center">
+                           <svg class="w-5 h-5 ml-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM5 11a1 1 0 100 2h4a1 1 0 100-2H5z"></path></svg>
+                            <span>التقارير</span>
+                        </span>
+                        <svg class="w-4 h-4 transition-transform" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div x-show="open" x-transition="" class="pr-6 mt-2 space-y-2">
+                        <a href="#employee-reports" @click="active_menu = 'reports'; sidebarOpen = false" class="nav-link sidebar-link block px-4 py-2 text-sm rounded-lg hover:bg-blue-800/50 hover:text-white">تقرير الموظفين</a>
+                        <a href="#leave-reports" @click="active_menu = 'reports'; sidebarOpen = false" class="nav-link sidebar-link block px-4 py-2 text-sm rounded-lg hover:bg-blue-800/50 hover:text-white">تقرير التصاريح</a>
+                        <a href="#disbursement-reports" @click="active_menu = 'reports'; sidebarOpen = false" class="nav-link sidebar-link block px-4 py-2 text-sm rounded-lg hover:bg-blue-800/50 hover:text-white">تقرير الصرف</a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Overlay for mobile -->
+        <div x-show="sidebarOpen" x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-gray-900/50 z-40 md:hidden" @click="sidebarOpen = false"></div>
+        
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="flex items-center justify-between p-4 bg-white border-b border-gray-200 sticky top-0 z-30">
+                <div class="flex items-center">
+                    <button id="menu-button" class="text-gray-500 md:hidden mr-4" @click.stop="sidebarOpen = !sidebarOpen">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <h2 id="page-title" class="text-xl font-semibold text-gray-800"></h2>
+                </div>
+                 <!-- Header content -->
+            </header>
+
+            <div class="flex-1 p-6 overflow-y-auto">
+                <div id="dashboard" class="page-content">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 flex items-start justify-between"><div class="flex flex-col"><h3 class="text-gray-500 font-medium">طلبات تصريح جديدة</h3><p class="text-3xl font-bold text-blue-600 mt-2">3</p></div><div class="p-2 bg-blue-100 rounded-lg"><svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg></div></div>
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 flex items-start justify-between"><div class="flex flex-col"><h3 class="text-gray-500 font-medium">طلبات صرف جديدة</h3><p class="text-3xl font-bold text-yellow-600 mt-2">2</p></div><div class="p-2 bg-yellow-100 rounded-lg"><svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg></div></div>
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 flex items-start justify-between"><div class="flex flex-col"><h3 class="text-gray-500 font-medium">طلبات تمت الموافقة عليها</h3><p class="text-3xl font-bold text-green-600 mt-2">5</p></div><div class="p-2 bg-green-100 rounded-lg"><svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div></div>
+                        <div class="bg-white p-6 rounded-xl border border-gray-200 flex items-start justify-between"><div class="flex flex-col"><h3 class="text-gray-500 font-medium">موظفون في تصريح</h3><p class="text-3xl font-bold text-gray-800 mt-2">1</p></div><div class="p-2 bg-gray-100 rounded-lg"><svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H3"></path></svg></div></div>
+                    </div>
+                </div>
+                <div id="admin-leave-requests" class="page-content">
+                    <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">إدارة طلبات التصريح</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-4">رقم الطلب</th>
+                                        <th class="px-6 py-4">اسم الموظف</th>
+                                        <th class="px-6 py-4">تاريخ الطلب</th>
+                                        <th class="px-6 py-4">وقت الخروج</th>
+                                        <th class="px-6 py-4">الحالة</th>
+                                        <th class="px-6 py-4 text-center">الإجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">#1025</td>
+                                        <td class="px-6 py-4">علي حسن</td>
+                                        <td class="px-6 py-4">16-10-2025</td>
+                                        <td class="px-6 py-4">09:00 ص</td>
+                                        <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full">جديد</span></td>
+                                        <td class="px-6 py-4 text-center">
+                                            <button class="view-leave-request-btn text-indigo-600 hover:text-indigo-900 font-semibold text-xs">عرض الطلب</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="leave-details" class="page-content">
+                     <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">تفاصيل تصريح الخروج</h3>
+                                <p class="text-sm text-gray-500">رقم الطلب: #1025</p>
+                            </div>
+                            <button id="back-to-leave-list-btn" class="btn text-gray-700 bg-gray-100 hover:bg-gray-200 font-medium rounded-lg text-sm px-5 py-2.5">العودة إلى القائمة</button>
+                        </div>
+                        <div class="mb-6">
+                            <h4 class="text-md font-semibold text-gray-700 mb-3 border-b pb-2">أولاً: الموظف</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm mt-3">
+                                <p><strong>الاسم:</strong> علي حسن</p>
+                                <p><strong>الوظيفة:</strong> منسق إداري</p>
+                                <p><strong>التاريخ:</strong> 16-10-2025</p>
+                                <p><strong>ساعة الاستئذان:</strong> 09:00 ص</p>
+                                <p class="md:col-span-2"><strong>أسباب الاستئذان:</strong> <span class="text-gray-600">مراجعة جهة حكومية.</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end pt-6 space-x-2 space-x-reverse border-t mt-6">
+                            <button class="reject-leave-btn btn text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-7 py-2.5">رفض</button>
+                            <button class="approve-leave-btn btn text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-7 py-2.5">موافقة</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="admin-disbursement-requests" class="page-content">
+                     <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">إدارة طلبات الصرف</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-4">رقم الطلب</th>
+                                        <th class="px-6 py-4">اسم الموظف</th>
+                                        <th class="px-6 py-4">الدائرة</th>
+                                        <th class="px-6 py-4">تاريخ الطلب</th>
+                                        <th class="px-6 py-4">الحالة</th>
+                                        <th class="px-6 py-4 text-center">الإجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4">#1023</td>
+                                        <td class="px-6 py-4">فاطمة سالم</td>
+                                        <td class="px-6 py-4">المخازن</td>
+                                        <td class="px-6 py-4">14-10-2025</td>
+                                        <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-1 rounded-full">قيد الانتظار</span></td>
+                                        <td class="px-6 py-4 text-center">
+                                            <button class="view-disbursement-request-btn text-indigo-600 hover:text-indigo-900 font-semibold text-xs">عرض الطلب</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="disbursement-details" class="page-content">
+                    <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">تفاصيل طلب صرف</h3>
+                                <p class="text-sm text-gray-500">رقم الطلب: #1023</p>
+                            </div>
+                            <button id="back-to-disbursement-list-btn" class="btn text-gray-700 bg-gray-100 hover:bg-gray-200 font-medium rounded-lg text-sm px-5 py-2.5">العودة إلى القائمة</button>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 text-sm mb-6">
+                            <p><strong>اسم الموظف:</strong> فاطمة سالم</p>
+                            <p><strong>التاريخ:</strong> 14-10-2025</p>
+                            <p><strong>الدائرة:</strong> المخازن</p>
+                        </div>
+
+                        <div class="overflow-x-auto mb-8">
+                             <h4 class="text-md font-semibold text-gray-700 mb-2">المواد المطلوبة</h4>
+                            <table class="w-full text-sm text-right text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-3">#</th>
+                                        <th class="px-6 py-3">نوع الصنف</th>
+                                        <th class="px-6 py-3">الكمية المطلوبة</th>
+                                        <th class="px-6 py-3">الكمية المصروفة</th>
+                                        <th class="px-6 py-3">ملاحظات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr><td class="px-6 py-4">1</td><td class="px-6 py-4">أقلام حبر أزرق</td><td class="px-6 py-4">10</td><td class="px-6 py-4"></td><td class="px-6 py-4"></td></tr>
+                                    <tr><td class="px-6 py-4">2</td><td class="px-6 py-4">ورق طباعة A4</td><td class="px-6 py-4">2</td><td class="px-6 py-4"></td><td class="px-6 py-4"></td></tr>
+                                    <tr><td class="px-6 py-4">3</td><td class="px-6 py-4">ملفات بلاستيكية</td><td class="px-6 py-4">20</td><td class="px-6 py-4"></td><td class="px-6 py-4"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                         <div class="flex items-center justify-end pt-6 space-x-2 space-x-reverse border-t mt-6">
+                            <button class="reject-disbursement-btn btn text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-7 py-2.5">رفض</button>
+                            <button class="approve-disbursement-btn btn text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-7 py-2.5">موافقة</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="employees" class="page-content">
+                    <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-gray-800">إدارة الموظفين</h3>
+                             <button id="add-employee-btn" class="btn text-white bg-indigo-600 hover:bg-indigo-700 font-medium rounded-lg text-sm px-5 py-2.5 shadow-sm">إضافة موظف +</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right text-gray-500">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                                    <tr>
+                                        <th class="px-6 py-4">اسم الموظف</th>
+                                        <th class="px-6 py-4">البريد الإلكتروني</th>
+                                        <th class="px-6 py-4">الوظيفة</th>
+                                        <th class="px-6 py-4">الحالة</th>
+                                        <th class="px-6 py-4 text-center">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold text-white text-xs mr-3 ml-2">أم</div> أحمد محمد</td>
+                                        <td class="px-6 py-4">ahmed@example.com</td>
+                                        <td class="px-6 py-4">مطور ويب</td>
+                                        <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded-full">نشط</span></td>
+                                        <td class="px-6 py-4 text-center space-x-2 space-x-reverse">
+                                            <button class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs">تعديل</button>
+                                            <button class="text-red-600 hover:text-red-900 font-semibold text-xs">حذف</button>
+                                        </td>
+                                    </tr>
+                                     <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center font-bold text-white text-xs mr-3 ml-2">فس</div> فاطمة سالم</td>
+                                        <td class="px-6 py-4">fatima@example.com</td>
+                                        <td class="px-6 py-4">مسؤول مخزن</td>
+                                        <td class="px-6 py-4"><span class="bg-gray-200 text-gray-600 text-xs font-medium px-2.5 py-1 rounded-full">غير نشط</span></td>
+                                        <td class="px-6 py-4 text-center space-x-2 space-x-reverse">
+                                            <button class="text-indigo-600 hover:text-indigo-900 font-semibold text-xs">تعديل</button>
+                                            <button class="text-red-600 hover:text-red-900 font-semibold text-xs">حذف</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="employee-reports" class="page-content">
+                     <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <div class="flex justify-between items-center mb-8">
+                            <h3 class="text-lg font-bold text-gray-800">تقرير الموظفين</h3>
+                             <div class="flex items-center space-x-2 space-x-reverse">
+                                <button class="btn p-2 text-red-600 bg-red-100 hover:bg-red-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                                <button class="btn p-2 text-green-600 bg-green-100 hover:bg-green-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-50 p-4 rounded-lg"><canvas id="employeeChart"></canvas></div>
+                            <div class="bg-gray-50 p-4 rounded-lg"><canvas id="employeeStatusChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="leave-reports" class="page-content">
+                     <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">تقرير تصاريح الخروج</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 p-4 border rounded-lg bg-gray-50">
+                            <div><label class="block mb-2 text-sm font-medium text-gray-700">من تاريخ</label><input type="date" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"></div>
+                            <div><label class="block mb-2 text-sm font-medium text-gray-700">إلى تاريخ</label><input type="date" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"></div>
+                            <div class="flex items-end space-x-2 space-x-reverse">
+                                <button class="btn w-full text-white bg-indigo-600 hover:bg-indigo-700 font-medium rounded-lg text-sm px-7 py-2.5 shadow-sm">بحث</button>
+                                <button class="btn p-2.5 text-red-600 bg-red-100 hover:bg-red-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                                <button class="btn p-2.5 text-green-600 bg-green-100 hover:bg-green-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-50 p-4 rounded-lg"><canvas id="leaveChart"></canvas></div>
+                             <div class="bg-gray-50 p-4 rounded-lg"><canvas id="leaveStatusChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="disbursement-reports" class="page-content">
+                    <div class="max-w-7xl mx-auto bg-white p-8 rounded-xl border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">تقرير طلبات الصرف</h3>
+                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 p-4 border rounded-lg bg-gray-50">
+                            <div><label class="block mb-2 text-sm font-medium text-gray-700">من تاريخ</label><input type="date" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"></div>
+                            <div><label class="block mb-2 text-sm font-medium text-gray-700">إلى تاريخ</label><input type="date" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5"></div>
+                             <div class="flex items-end space-x-2 space-x-reverse">
+                                <button class="btn w-full text-white bg-indigo-600 hover:bg-indigo-700 font-medium rounded-lg text-sm px-7 py-2.5 shadow-sm">بحث</button>
+                                <button class="btn p-2.5 text-red-600 bg-red-100 hover:bg-red-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                                <button class="btn p-2.5 text-green-600 bg-green-100 hover:bg-green-200 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                            </div>
+                        </div>
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-50 p-4 rounded-lg"><canvas id="disbursementChart"></canvas></div>
+                            <div class="bg-gray-50 p-4 rounded-lg"><canvas id="disbursementByDeptChart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="employee-modal" class="fixed inset-0 z-50 items-center justify-center bg-black/50 hidden modal-overlay opacity-0">
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-lg p-6 m-4 modal-content transform scale-95 opacity-0">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">إضافة موظف جديد</h3>
+            <form class="space-y-4">
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-700">الاسم الكامل</label>
+                    <input type="text" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5">
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-700">البريد الإلكتروني</label>
+                    <input type="email" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5">
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-700">كلمة المرور</label>
+                    <input type="password" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5">
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-700">الوظيفة</label>
+                    <select class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5">
+                         <option>اختر الوظيفة...</option>
+                         <option>منسق إداري</option>
+                         <option>محاسب</option>
+                         <option>مطور ويب</option>
+                         <option>مسؤول مخزن</option>
+                    </select>
+                </div>
+            </form>
+            <div class="flex items-center justify-end pt-6 space-x-2 space-x-reverse border-t mt-6">
+                <button type="button" class="close-modal-btn btn py-2.5 px-6 text-gray-900 bg-white rounded-lg border border-gray-200 hover:bg-gray-100">إلغاء</button>
+                <button type="button" class="btn text-white bg-indigo-600 hover:bg-indigo-700 font-medium rounded-lg text-sm px-7 py-2.5">حفظ</button>
+            </div>
+        </div>
+    </div>
+    <div id="approve-leave-modal" class="fixed inset-0 z-50 items-center justify-center bg-black/50 hidden modal-overlay opacity-0">
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-md p-6 m-4 modal-content transform scale-95 opacity-0">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">الموافقة على تصريح الخروج</h3>
+            <div class="space-y-4">
+                <p>الرجاء تحديد وقت العودة المسموح به للموظف.</p>
+                <div>
+                    <label for="return-time-input" class="block mb-2 text-sm font-medium text-gray-700">وقت العودة المحدد <span class="text-red-500">*</span></label>
+                    <input type="text" id="return-time-input" placeholder="--:--" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5">
+                </div>
+            </div>
+            <div class="flex items-center justify-end pt-6 space-x-2 space-x-reverse border-t mt-6">
+                <button type="button" class="close-modal-btn btn py-2.5 px-6 text-gray-900 bg-white rounded-lg border border-gray-200 hover:bg-gray-100">إلغاء</button>
+                <button type="button" class="btn text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-7 py-2.5">تأكيد الموافقة</button>
+            </div>
+        </div>
+    </div>
+    <div id="reject-modal" class="fixed inset-0 z-50 items-center justify-center bg-black/50 hidden modal-overlay opacity-0">
+         <div class="relative bg-white rounded-lg shadow-xl w-full max-w-md p-6 m-4 modal-content transform scale-95 opacity-0">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">رفض الطلب</h3>
+            <div>
+                <label for="rejection-reason" class="block mb-2 text-sm font-medium text-gray-700">سبب الرفض <span class="text-red-500">*</span></label>
+                <textarea id="rejection-reason" rows="3" class="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300" placeholder="اكتب سبب الرفض هنا..."></textarea>
+            </div>
+            <div class="flex items-center justify-end pt-6 space-x-2 space-x-reverse border-t mt-6">
+                <button type="button" class="close-modal-btn btn py-2.5 px-6 text-gray-900 bg-white rounded-lg border border-gray-200 hover:bg-gray-100">إلغاء</button>
+                <button type="button" class="btn text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-7 py-2.5">تأكيد الرفض</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page-content');
+            const pageTitle = document.getElementById('page-title');
+
+            const switchPage = (hash) => {
+                const targetPageId = hash.substring(1);
+                pages.forEach(p => p.classList.toggle('active', p.id === targetPageId));
+                
+                let title = 'لوحة المعلومات';
+                if (targetPageId === 'admin-leave-requests') { title = 'طلبات التصريح'; }
+                if (targetPageId === 'leave-details') { title = 'تفاصيل طلب تصريح'; }
+                if (targetPageId === 'admin-disbursement-requests') { title = 'طلبات الصرف'; }
+                if (targetPageId === 'disbursement-details') { title = 'تفاصيل طلب الصرف'; }
+                if (targetPageId === 'employees') { title = 'إدارة الموظفين'; }
+                if (targetPageId === 'employee-reports') { title = 'تقرير الموظفين'; }
+                if (targetPageId === 'leave-reports') { title = 'تقرير التصاريح'; }
+                if (targetPageId === 'disbursement-reports') { title = 'تقرير الصرف'; }
+                if (pageTitle) pageTitle.textContent = title;
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchPage(link.getAttribute('href'));
+                });
+            });
+            switchPage(window.location.hash || '#dashboard');
+
+             // Modal Handling
+            const approveLeaveModal = document.getElementById('approve-leave-modal');
+            const rejectModal = document.getElementById('reject-modal');
+            const employeeModal = document.getElementById('employee-modal');
+            
+            const openModal = (modal) => {
+                if (!modal) return;
+                modal.classList.remove('hidden', 'opacity-0');
+                modal.classList.add('flex');
+                 setTimeout(() => {
+                    const modalContent = modal.querySelector('.modal-content');
+                    modal.classList.remove('opacity-0');
+                    if (modalContent) modalContent.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            };
+            const closeModal = (modal) => {
+                 if (!modal) return;
+                const modalContent = modal.querySelector('.modal-content');
+                if (modalContent) modalContent.classList.add('scale-95', 'opacity-0');
+                modal.classList.add('opacity-0');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 300);
+            }
+
+             document.body.addEventListener('click', (e) => {
+                if (e.target.closest('#add-employee-btn')) openModal(employeeModal);
+                if (e.target.closest('.approve-leave-btn')) openModal(approveLeaveModal);
+                if (e.target.closest('.reject-leave-btn') || e.target.closest('.reject-disbursement-btn')) openModal(rejectModal);
+                if (e.target.closest('.close-modal-btn')) closeModal(e.target.closest('.modal-overlay'));
+                if(e.target.closest('.view-leave-request-btn')) {
+                    switchPage('#leave-details');
+                }
+                if(e.target.closest('#back-to-leave-list-btn')) {
+                    switchPage('#admin-leave-requests');
+                }
+                if(e.target.closest('.view-disbursement-request-btn')) {
+                    switchPage('#disbursement-details');
+                }
+                if(e.target.closest('#back-to-disbursement-list-btn')) {
+                    switchPage('#admin-disbursement-requests');
+                }
+            });
+
+            // --- Charting ---
+            new Chart(document.getElementById('employeeChart'), { type: 'pie', data: { labels: ['تقنية المعلومات', 'المخازن', 'الشؤون الإدارية'], datasets: [{ data: [1, 1, 1], backgroundColor: ['#3b82f6', '#8b5cf6', '#a855f7'] }] }, options: {plugins: {title: { display: true, text: 'توزيع الموظفين حسب الدائرة' }}} });
+            new Chart(document.getElementById('employeeStatusChart'), { type: 'bar', data: { labels: ['الحالة'], datasets: [{ label: 'نشط', data: [2], backgroundColor: '#22c55e' }, { label: 'غير نشط', data: [1], backgroundColor: '#64748b' }] }, options: {plugins: {title: { display: true, text: 'حالة الموظفين' }}} });
+            new Chart(document.getElementById('leaveChart'), { type: 'line', data: { labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'], datasets: [{ label: 'عدد تصاريح الخروج', data: [12, 19, 3, 5, 2, 3], borderColor: '#3b82f6', tension: 0.1 }] }, options: {plugins: {title: { display: true, text: 'التصاريح على مدار الوقت' }}} });
+            new Chart(document.getElementById('leaveStatusChart'), { type: 'doughnut', data: { labels: ['موافق', 'مرفوض'], datasets: [{ data: [25, 4], backgroundColor: ['#22c55e', '#ef4444'] }] }, options: {plugins: {title: { display: true, text: 'حالة طلبات التصريح' }}} });
+            new Chart(document.getElementById('disbursementChart'), { type: 'bar', data: { labels: ['أقلام', 'ورق طباعة', 'ملفات', 'دباسة'], datasets: [{ label: 'الكمية المطلوبة', data: [300, 150, 100, 45], backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'] }] }, options: {plugins: {legend: {display: false}, title: { display: true, text: 'الأصناف الأكثر طلباً' }}} });
+            new Chart(document.getElementById('disbursementByDeptChart'), { type: 'polarArea', data: { labels: ['تقنية المعلومات', 'المخازن', 'الشؤون الإدارية'], datasets: [{ data: [5, 12, 8], backgroundColor: ['#3b82f6', '#8b5cf6', '#a855f7'] }] }, options: {plugins: {title: { display: true, text: 'طلبات الصرف حسب الدائرة' }}} });
+
+        });
+    </script>
+</body>
+</html>
